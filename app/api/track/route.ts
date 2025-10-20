@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import rateLimiter from '../../../utils/rateLimiter';
 
+// This route uses request parameters and external fetches; ensure it never
+// participates in static generation on Vercel/Next.
+export const dynamic = 'force-dynamic';
+// Optionally force Node.js runtime to avoid edge-specific limitations
+// export const runtime = 'nodejs';
+
 export async function GET(request: NextRequest) {
   const ip = typeof window === 'undefined' ? (globalThis as any).ip || 'unknown' : 'unknown';
   if (rateLimiter.isRateLimited(`track-${ip}`)) {
@@ -8,7 +14,8 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const { searchParams } = new URL(request.url);
+    // Use request.nextUrl to prevent static generation bailout in production
+    const { searchParams } = request.nextUrl;
     const tracking = searchParams.get('tracking');
     const carrier = searchParams.get('carrier');
     if (!tracking) {
