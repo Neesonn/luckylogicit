@@ -502,10 +502,20 @@ export default function ProjectDetailsPage() {
     // Fetch project details from database
     const fetchProject = async () => {
       setLoading(true);
+      setError(''); // Clear previous errors
+      
       try {
+        console.log('Fetching project:', projectCode);
+        
         // Fetch projects from Supabase API
         const response = await fetch('/api/projects');
+        
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+        
         const data = await response.json();
+        console.log('API response:', data);
         
         if (!data.success) {
           throw new Error(data.error || 'Failed to fetch projects');
@@ -515,6 +525,7 @@ export default function ProjectDetailsPage() {
         const foundProject = data.projects.find((p: any) => p.code === projectCode);
         
         if (foundProject) {
+          console.log('Project found:', foundProject.code);
           setProject(foundProject);
           
           // Set public token if available
@@ -543,7 +554,8 @@ export default function ProjectDetailsPage() {
             setHistory([]);
           }
         } else {
-          setError('Project not found');
+          console.error('Project not found:', projectCode);
+          setError(`Project ${projectCode} not found`);
         }
       } catch (err: any) {
         console.error('Error fetching project:', err);
@@ -1498,18 +1510,43 @@ export default function ProjectDetailsPage() {
         <VStack spacing={6}>
           <Spinner size="xl" color="#003f2d" thickness="4px" />
           <Text fontSize="lg" color="gray.600" fontWeight="medium">Loading project details...</Text>
+          <Text fontSize="sm" color="gray.500">Project: {projectCode}</Text>
         </VStack>
       </Box>
     );
   }
 
-  if (error || !project) {
+  if (error) {
+    return (
+      <Box minH="100vh" display="flex" alignItems="center" justifyContent="center" bg="gray.50">
+        <VStack spacing={6} maxW="md" textAlign="center">
+          <Alert status="error" borderRadius="md">
+            <AlertIcon />
+            <VStack align="start" spacing={2}>
+              <Text fontWeight="bold">Failed to load project</Text>
+              <Text fontSize="sm">{error}</Text>
+              <Text fontSize="xs" color="gray.500">Project: {projectCode}</Text>
+            </VStack>
+          </Alert>
+          <Button 
+            colorScheme="green" 
+            onClick={() => window.location.reload()}
+            leftIcon={<ArrowBackIcon />}
+          >
+            Retry
+          </Button>
+        </VStack>
+      </Box>
+    );
+  }
+
+  if (!project) {
     return (
       <Box minH="100vh" display="flex" alignItems="center" justifyContent="center" bg="gray.50">
         <VStack spacing={6} textAlign="center" maxW="500px" px={6}>
           <Alert status="error" borderRadius="xl" py={6}>
             <AlertIcon />
-            <Text fontWeight="medium">{error || 'Project not found'}</Text>
+            <Text fontWeight="medium">Project not found</Text>
           </Alert>
           <Button as={Link} href="/admin/manage-projects" leftIcon={<ArrowBackIcon />} colorScheme="red" variant="outline" size="lg">
             Back to Projects
