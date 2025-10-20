@@ -67,6 +67,7 @@ import {
   FaBan,
   FaChevronDown,
   FaChevronUp,
+  FaArrowLeft,
 } from 'react-icons/fa';
 import ReactMarkdown from 'react-markdown';
 
@@ -121,9 +122,12 @@ export default function PublicProjectPage() {
   useEffect(() => {
     const fetchPublicProject = async () => {
       setLoading(true);
+      setError(''); // Clear previous errors
+      
       try {
         const response = await fetch(`/api/projects/public/${token}`);
         const data = await response.json();
+        console.log('API response:', data);
         
         if (!data.success) {
           throw new Error(data.error || 'Project not found or access denied');
@@ -259,7 +263,31 @@ export default function PublicProjectPage() {
     );
   }
 
-  if (error || !project) {
+  if (error) {
+    return (
+      <Box minH="100vh" display="flex" alignItems="center" justifyContent="center" bg="gray.50">
+        <VStack spacing={6} maxW="md" textAlign="center">
+          <Alert status="error" borderRadius="md">
+            <AlertIcon />
+            <VStack align="start" spacing={2}>
+              <Text fontWeight="bold">Failed to load project</Text>
+              <Text fontSize="sm">{error}</Text>
+              <Text fontSize="xs" color="gray.500">Project: {token}</Text>
+            </VStack>
+          </Alert>
+          <Button 
+            colorScheme="green" 
+            onClick={() => window.location.reload()}
+            leftIcon={<Icon as={FaArrowLeft} />}
+          >
+            Retry
+          </Button>
+        </VStack>
+      </Box>
+    );
+  }
+
+  if (!project) {
     return (
       <Box minH="100vh" bg="gray.50" display="flex" alignItems="center" justifyContent="center">
         <Alert status="error" borderRadius="lg" maxW="md">
