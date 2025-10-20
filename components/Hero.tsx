@@ -12,6 +12,9 @@ import {
 } from '@chakra-ui/react';
 import { motion } from 'framer-motion';
 import Lottie from 'lottie-react';
+// Import the animation JSON statically to avoid runtime fetches that can be
+// throttled or blocked in production environments.
+import animationData from '@/public/it-animation.json';
 import { useRouter } from 'next/navigation';
 
 const MotionBox = motion(Box);
@@ -21,15 +24,7 @@ const MotionButton = motion(Button);
 
 export default function Hero() {
   const isMobile = useBreakpointValue({ base: true, md: false });
-  const [animationData, setAnimationData] = useState(null);
   const router = useRouter();
-
-  useEffect(() => {
-    fetch('/it-animation.json')
-      .then((res) => res.json())
-      .then(setAnimationData)
-      .catch((err) => console.error('Failed to load animation:', err));
-  }, []);
 
   const handleGetInTouchClick = () => {
     router.push('/contact-us');
